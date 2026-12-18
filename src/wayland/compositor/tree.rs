@@ -310,8 +310,10 @@ impl PrivateSurfaceData {
         my_data
             .pending_transaction
             .insert_state(surface.clone(), current_txid);
-        my_data.current_txid.0 = my_data.current_txid.0.wrapping_add(1);
+        // A sync surface keeps its id until its parent takes the transaction (which moves the id
+        // on), so its commits merge in the cache and a buffer a later one replaced is released.
         if !is_sync {
+            my_data.current_txid.0 = my_data.current_txid.0.wrapping_add(1);
             let client = match surface.client() {
                 Some(client) => client,
                 None => return,
